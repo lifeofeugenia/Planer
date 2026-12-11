@@ -1,7 +1,7 @@
 name: Angebote suchen
 on:
   schedule:
-    - cron: '47 4 * * 1'   # montags 5:47 Winterzeit / 6:47 Sommerzeit (Berlin)
+    - cron: '17 4 * * *'   # täglich 5:17 Winterzeit / 6:17 Sommerzeit (Berlin)
   workflow_dispatch: {}      # zusätzlich per Knopf "Run workflow" startbar
 jobs:
   deals:

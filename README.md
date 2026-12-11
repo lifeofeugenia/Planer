@@ -14,7 +14,7 @@ Statische Web-App auf GitHub Pages, Daten in Firebase Firestore (Projekt `planer
 1. Firebase → Projekteinstellungen → Dienstkonten → „Neuen privaten Schlüssel generieren“ (JSON-Datei).
 2. GitHub-Repo → Settings → Secrets and variables → Actions → New secret
    Name `FIREBASE_SERVICE_ACCOUNT`, Inhalt = kompletter Inhalt der JSON-Datei. Datei danach löschen.
-3. Actions → „Angebote suchen“ → „Run workflow“ zum Testen. Danach läuft sie jeden Montag.
+3. Actions → „Angebote suchen“ → „Run workflow“ zum Testen. Danach läuft sie jeden Morgen.
 
 Schlägt die Suche fehl (z. B. weil kaufDA die Seite umgebaut hat), schickt GitHub eine E-Mail.
 Die Einkaufsliste funktioniert davon unabhängig weiter.
