@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Küche">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f2fa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<title>Unsere Küche</title>
+<meta name="description" content="Gemeinsamer Wochenplaner für einen Haushalt: pro Tag Termine und ein Feld, was gegessen wird. Dazu eine live geteilte Einkaufsliste mit grober Preisschätzung je Supermarkt und eine Seite mit aktuellen Angeboten für oft gekaufte Produkte. Schlichtes iOS-Design in Pastellfarben, ähnlich einer Erinnerungen- oder Kalender-App.">
+<style>
+/* VOICE: ruhig, freundlich, alltagstauglich wie eine iOS-App für zwei.
+   IDEA: ein Kühlschrank-Wochenplan aus Pastellkarten, daneben der Einkaufszettel.
+   PICTURE: die Tageskarten selbst und der Preisvergleich als farbige Balken je Geschäft.
+   COLOUR and TYPE: Lavendel-Grund, Pfirsich, Minze, Butter als Akzente; SF/System-Schrift.
+   LAYOUT: eine Spalte, max 680px, untere Tab-Leiste wie in iOS. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2fa,#15141b);--card:light-dark(#ffffff,#211f29);--ink:light-dark(#1d1b24,#f1eff7);--mute:light-dark(#7d7891,#a49fb6);
+--line:light-dark(#ebe8f3,#2e2b38);--lav:light-dark(#e4defa,#3a3352);--lavd:light-dark(#6c5bd4,#b9adff);
+--peach:light-dark(#ffe1d3,#4a3229);--mint:light-dark(#d4f1e3,#24402f);--mintd:light-dark(#2e9e68,#7fdcae);
+--butter:light-dark(#fff2bf,#463f22);--sky:light-dark(#d9ebfb,#22364a);--rose:light-dark(#d8586f,#ff9aab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:680px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:34px;line-height:1.05;margin:8px 4px 4px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 4px 16px;font-size:15px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(40,30,80,.05)}
+button,input,select{font:inherit;color:inherit}
+input[type=text],input[type=time],input[type=number],input:not([type]){font-size:16px;border:0;background:transparent;outline:none;width:100%;min-height:44px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--lav);color:var(--lavd);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent}.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,.chk:focus-visible{outline:2px solid var(--lavd);outline-offset:2px}
+.row{display:flex;align-items:center;gap:10px}
+.weeknav{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.weeknav b{font-size:17px}
+.day{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px}
+.day .d{text-align:center;padding-top:4px}.day .d small{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.day .d span{display:block;font-size:26px;font-weight:700;line-height:1.1}
+.day.today .d span{color:var(--lavd)}.day.today{outline:2px solid var(--lav)}
+.meal{display:flex;align-items:center;gap:8px;background:var(--peach);border-radius:12px;padding:0 12px;margin-bottom:6px}
+.meal label{font-size:13px;font-weight:600;white-space:nowrap;opacity:.75}
+.ev{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:40px}
+.ev time{font-variant-numeric:tabular-nums;font-size:14px;color:var(--lavd);font-weight:600;width:44px;flex:none;white-space:nowrap}
+.ev .t{flex:1}.x{border:0;background:none;color:var(--mute);font-size:20px;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.addev{display:flex;gap:6px;border-top:1px solid var(--line)}.addev input[type=time]{width:96px;flex:none;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chip{flex:none;border:0;border-radius:999px;min-height:36px;padding:0 14px;background:var(--card);cursor:pointer;font-size:15px;white-space:nowrap}
+.chip.on{background:var(--lavd);color:var(--card);font-weight:600}
+.total{background:var(--mint)}.total .big{font-size:40px;font-weight:700;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.total p{margin:4px 0 0;font-size:14px;opacity:.8}
+.bars{margin-top:12px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--card);opacity:.95}.bar.on i{background:var(--mintd)}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.add{display:flex;gap:8px;align-items:center}
+.item{display:flex;align-items:center;gap:12px;min-height:48px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--lavd);background:none;flex:none;cursor:pointer;padding:0}
+.done .chk{background:var(--lavd);box-shadow:inset 0 0 0 3px var(--card)}
+.done .nm{color:var(--mute);text-decoration:line-through}
+.nm{flex:1}.pr{border:0;background:none;font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;white-space:nowrap;cursor:pointer;min-height:40px}
+.pr.deal{color:var(--mintd);font-weight:600}.pr.own{color:var(--ink)}
+.sec{font-size:13px;font-weight:600;color:var(--mute);margin:18px 6px 6px}
+.empty{color:var(--mute);text-align:center;padding:18px 8px;font-size:15px}
+.note{font-size:13px;color:var(--mute);margin:8px 6px;line-height:1.5}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.dl:first-of-type{border-top:0}.dl b{font-weight:600}.dl .p{font-weight:700;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.dl small{color:var(--mute);font-size:13px}.dl s{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--butter);margin-right:4px}
+.tag.me{background:var(--mint)}
+a{color:var(--lavd)}
+.watch{display:flex;flex-wrap:wrap;gap:8px}
+.watch .chip{background:var(--sky)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.tab{flex:1;max-width:160px;border:0;background:none;min-height:50px;border-radius:12px;color:var(--mute);font-size:12px;font-weight:600;cursor:pointer;display:grid;justify-items:center;gap:2px}
+.tab svg{width:24px;height:24px}.tab.on{color:var(--lavd)}
+.status{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--butter);color:var(--ink);padding:6px 14px;border-radius:999px;font-size:13px;display:none;z-index:5;max-width:92vw;text-align:center}
+.status.on{display:block}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,360px)}
+dialog::backdrop{background:rgba(20,15,40,.35)}
+dialog input{background:var(--bg)!important;border-radius:10px!important;padding:0 12px!important;margin:10px 0}
+@media (prefers-reduced-motion:no-preference){.item,.dl,.day{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<div class="status" id="status"></div>
+<section id="login" hidden><div style="max-width:380px;margin:18vh auto 0;padding:0 20px"><h1>Unsere Küche</h1><p class="sub">Bitte anmelden</p>
+<form class="card" id="lform"><input type="email" id="lmail" placeholder="E-Mail" autocomplete="username" required style="border-bottom:1px solid var(--line)"><input type="password" id="lpass" placeholder="Passwort" autocomplete="current-password" required><button class="btn" style="width:100%;margin-top:10px">Anmelden</button><p class="note" id="lerr" style="color:var(--rose)"></p></form></div></section>
+<main id="app" hidden>
+<section class="view on" id="v-kalender">
+  <h1>Woche</h1>
+  <p class="sub">Termine und was es zu essen gibt</p>
+  <div class="weeknav"><button class="btn ghost" id="prev" aria-label="Vorherige Woche">‹</button><b id="wk"></b><button class="btn ghost" id="next" aria-label="Nächste Woche">›</button></div>
+  <div id="days"></div>
+  <div style="text-align:center"><button class="btn ghost" id="tod">Heute</button></div>
+</section>
+
+<section class="view" id="v-einkauf">
+  <h1>Einkauf</h1>
+  <p class="sub">Wird live mit dem anderen Handy abgeglichen</p>
+  <div class="chips" id="stores"></div>
+  <div class="card total"><div class="big" id="sum">0,00 €</div><p id="sumnote">Noch nichts auf der Liste</p><div class="bars" id="bars"></div></div>
+  <div class="card add"><input id="newitem" placeholder="Artikel hinzufügen, z. B. 2x Milch" autocomplete="off" enterkeyhint="done"><button class="btn" id="additem">Hinzufügen</button></div>
+  <div class="chips" id="freq"></div>
+  <div class="card" id="open"></div>
+  <div id="donewrap" hidden><div class="sec row" style="justify-content:space-between"><span>Im Wagen</span><button class="btn ghost" id="finish">Einkauf abschließen</button></div><div class="card" id="done"></div></div>
+  <p class="note">Preise sind eine grobe Schätzung aus Durchschnittswerten je Geschäft. Tippe auf einen Preis, um den echten Preis einzutragen; danach rechnet die App mit eurem Preis. Grüne Preise sind aktuelle Angebote.</p>
+</section>
+
+<section class="view" id="v-angebote">
+  <h1>Angebote</h1>
+  <p class="sub" id="dealstand">Noch keine Angebote geladen</p>
+  <div class="card"><div class="sec" style="margin:0 0 8px">Diese Produkte werden beobachtet</div><div class="watch" id="watch"></div>
+  <div class="add" style="margin-top:8px"><input id="newwatch" placeholder="Produkt beobachten, z. B. Kaffee" autocomplete="off"><button class="btn" id="addwatch">Beobachten</button></div></div>
+  <div id="deals"></div>
+  <p class="note">Jeden Montagmorgen wird automatisch bei kaufDA nach Angeboten für eure oft gekauften und beobachteten Produkte gesucht. Die Preise sind bundesweite Prospektpreise; in eurer Filiale kann es abweichen.</p>
+<p class="note" style="text-align:center"><button class="btn ghost" id="logout">Abmelden</button></p>
+</section>
+</main>
+
+<nav id="nav" hidden>
+  <button class="tab on" data-v="kalender"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Woche</button>
+  <button class="tab" data-v="einkauf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h2l2 10h10l2-7H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/></svg>Einkauf</button>
+  <button class="tab" data-v="angebote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.2 2.1 3-.4.6 3 2.7 1.4-1.3 2.8 1.3 2.8-2.7 1.4-.6 3-3-.4L12 21l-2.2-2.1-3 .4-.6-3-2.7-1.4 1.3-2.8-1.3-2.8 2.7-1.4.6-3 3 .4z"/><path d="M9.5 14.5l5-5"/></svg>Angebote</button>
+</nav>
+
+<dialog id="pdlg"><form method="dialog" id="pform"><b id="ptitle"></b><input type="number" id="pval" step="0.01" min="0" inputmode="decimal" placeholder="Preis in €"><div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel">Abbrechen</button><button class="btn" value="ok">Speichern</button></div></form></dialog>
+
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const STORES=[['aldi','Aldi',.82],['lidl','Lidl',.83],['penny','Penny',.86],['netto','Netto',.86],['kaufland','Kaufland',.9],['rewe','REWE',1],['edeka','Edeka',1.03]];
+/* Grobe Normalpreise (Supermarkt-Eigenmarke, Stand Ende 2026), werden mit dem Faktor des Geschäfts multipliziert */
+const BASE={milch:1.15,butter:1.69,eier:2.99,brot:2.49,toast:1.29,brötchen:1.99,käse:1.99,gouda:1.99,joghurt:0.99,quark:0.89,sahne:0.99,mozzarella:0.99,frischkäse:1.19,parmesan:2.99,feta:1.79,schmand:0.79,"crème fraîche":1.19,nudeln:0.99,spaghetti:0.99,reis:1.79,mehl:0.79,zucker:1.19,kaffee:6.99,tee:1.49,tomaten:2.49,gurke:0.79,paprika:2.29,zwiebel:1.49,knoblauch:0.69,kartoffel:2.49,karotte:1.19,möhre:1.19,salat:1.29,brokkoli:1.79,zucchini:0.99,champignon:1.99,pilze:1.99,spinat:1.79,äpfel:2.49,apfel:2.49,banane:1.69,zitrone:1.49,avocado:1.29,ingwer:0.79,petersilie:0.99,basilikum:1.79,hähnchen:6.49,hackfleisch:4.99,hack:4.99,lachs:4.49,wurst:1.69,salami:1.69,schinken:1.99,tofu:2.29,"passierte tomaten":0.89,dosentomaten:0.79,kokosmilch:1.49,olivenöl:7.99,öl:2.99,essig:0.99,salz:0.59,pfeffer:1.49,brühe:1.49,müsli:2.49,haferflocken:0.99,marmelade:1.79,honig:3.49,schokolade:1.29,chips:1.79,wasser:0.49,saft:1.49,bier:0.99,wein:4.99,klopapier:3.99,toilettenpapier:3.99,küchenrolle:2.49,spülmittel:1.29,waschmittel:5.99,zahnpasta:1.49,shampoo:2.49,pizza:2.99,erbsen:1.49,bohnen:0.99,linsen:1.49,kichererbsen:0.99,wraps:1.79,tortilla:1.79};
+const BKEYS=Object.keys(BASE).sort((a,b)=>b.length-a.length);
+const norm=s=>String(s).toLowerCase().replace(/^\s*\d+([.,]\d+)?\s*(x|×|stk\.?|stück|kg|g|l|ml|pck\.?|packung(en)?)?\s+/,'').trim();
+const qtyOf=s=>{const m=String(s).match(/^\s*(\d+)\s*(x|×|stk\.?|stück)?\s+/i);return m?Math.min(+m[1],50):1};
+const keyOf=s=>norm(s).replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'x';
+const baseKey=s=>{const n=norm(s);return BKEYS.find(k=>n.includes(k))};
+
+const S={store:'lidl',week:0,items:new Map(),meals:new Map(),events:new Map(),prices:new Map(),stats:new Map(),deals:[],watch:new Map(),dealMeta:null,db:null};
+try{S.store=localStorage.getItem('store')||'lidl'}catch(e){}
+const status=(t)=>{const el=$('#status');el.textContent=t||'';el.classList.toggle('on',!!t)};
+
+/* ---------- Tabs ---------- */
+const show=v=>{if(!['kalender','einkauf','angebote'].includes(v))v='kalender';document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v))};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{location.hash=t.dataset.v;show(t.dataset.v)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+
+/* ---------- Kalender ---------- */
+const monday=off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+off*7);return d};
+const kw=d=>{const t=new Date(d);t.setDate(t.getDate()+3-((t.getDay()+6)%7));const j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7)};
+function renderWeek(){
+  const m=monday(S.week),today=ymd(new Date()),end=new Date(m);end.setDate(m.getDate()+6);
+  $('#wk').textContent='KW '+kw(m)+' · '+m.getDate()+'.'+(m.getMonth()+1)+'. – '+end.getDate()+'.'+(end.getMonth()+1)+'.';
+  const act=document.activeElement,actId=act&&act.dataset?act.dataset.meal:null;
+  let h='';
+  for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);const k=ymd(d);
+    const evs=[...S.events.values()].filter(e=>e.date===k).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+    h+=`<div class="card day${k===today?' today':''}" data-day="${k}"><div class="d"><small>${WD[d.getDay()]}</small><span>${d.getDate()}</span></div><div>
+      <div class="meal"><label for="m-${k}">Essen</label><input id="m-${k}" data-meal="${k}" placeholder="Was gibt es?" value="${esc(S.meals.get(k)||'')}" autocomplete="off"></div>
+      ${evs.map(e=>`<div class="ev"><time>${esc(e.time||'')}</time><span class="t">${esc(e.text)}</span><button class="x" data-delev="${esc(e.id)}" aria-label="Termin löschen">×</button></div>`).join('')}
+      <form class="addev" data-addev="${k}"><input type="time" aria-label="Uhrzeit"><input placeholder="Termin hinzufügen" aria-label="Termin" autocomplete="off" enterkeyhint="done"></form></div></div>`}
+  if(actId&&act.closest('#days')){/* ein Feld wird gerade bearbeitet: nicht neu bauen */renderWeek.pending=true;return}
+  $('#days').innerHTML=h;renderWeek.pending=false;
+}
+$('#prev').onclick=()=>{S.week--;renderWeek()};$('#next').onclick=()=>{S.week++;renderWeek()};$('#tod').onclick=()=>{S.week=0;renderWeek();document.querySelector('.day.today')?.scrollIntoView({block:'center',behavior:'smooth'})};
+const mealTimers={};
+$('#days').addEventListener('input',e=>{const k=e.target.dataset.meal;if(!k)return;clearTimeout(mealTimers[k]);mealTimers[k]=setTimeout(()=>saveMeal(k,e.target.value),900)});
+$('#days').addEventListener('focusout',e=>{const k=e.target.dataset.meal;if(k){clearTimeout(mealTimers[k]);saveMeal(k,e.target.value)}setTimeout(()=>{if(renderWeek.pending&&!document.activeElement?.closest?.('#days'))renderWeek()},50)});
+async function saveMeal(k,v){v=v.trim();if((S.meals.get(k)||'')===v||!S.db)return;S.meals.set(k,v);
+  try{v?await S.db.doc('meals/'+k).set({text:v,at:Date.now()}):await S.db.doc('meals/'+k).delete()}catch(e){fail(e)}}
+$('#days').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.addev,[t,x]=f.querySelectorAll('input');const text=x.value.trim();if(!text||!S.db)return;
+  x.value='';t.value='';try{await S.db.collection('events').add({date:k,time:t.value||'',text,at:Date.now()})}catch(er){fail(er)}});
+$('#days').addEventListener('click',async e=>{const id=e.target.dataset.delev;if(id&&S.db){try{await S.db.doc('events/'+id).delete()}catch(er){fail(er)}}});
+
+/* ---------- Einkauf ---------- */
+function priceOf(name,store){
+  const k=keyOf(name),q=qtyOf(name),bk=baseKey(name);
+  const deal=S.deals.find(d=>d.store===store&&d.price>0&&(keyOf(d.item)===k||(bk&&norm(d.item).includes(bk))));
+  if(deal)return{p:deal.price*q,kind:'deal'};
+  const own=S.prices.get(store+'__'+k);if(own)return{p:own*q,kind:'own'};
+  const f=STORES.find(s=>s[0]===store)[2];
+  if(bk)return{p:BASE[bk]*f*q,kind:'est'};
+  return null;
+}
+function renderStores(){$('#stores').innerHTML=STORES.map(([id,n])=>`<button class="chip${id===S.store?' on':''}" data-store="${id}">${n}</button>`).join('')}
+$('#stores').onclick=e=>{const s=e.target.dataset.store;if(!s)return;S.store=s;try{localStorage.setItem('store',s)}catch(er){}renderStores();renderList()};
+function itemRow(it){const p=priceOf(it.name,S.store);
+  const lbl=p?(p.kind==='est'?'≈ ':'')+eur(p.p):'Preis?';
+  return `<div class="item${it.done?' done':''}" data-id="${esc(it.id)}"><button class="chk" data-tog aria-label="${it.done?'Nicht erledigt':'Erledigt'}"></button><span class="nm">${esc(it.name)}</span><button class="pr ${p?p.kind:''}" data-price>${lbl}</button><button class="x" data-del aria-label="Löschen">×</button></div>`}
+function renderList(){
+  const all=[...S.items.values()].sort((a,b)=>(a.at||0)-(b.at||0)),open=all.filter(i=>!i.done),done=all.filter(i=>i.done);
+  $('#open').innerHTML=open.length?open.map(itemRow).join(''):'<div class="empty">Die Liste ist leer. Füge oben etwas hinzu oder tippe auf einen Vorschlag.</div>';
+  $('#done').innerHTML=done.map(itemRow).join('');$('#donewrap').hidden=!done.length;
+  const tot=st=>{let s=0,n=0;for(const i of all){const p=priceOf(i.name,st);if(p){s+=p.p;n++}}return{s,n}};
+  const cur=tot(S.store),sn=STORES.find(s=>s[0]===S.store)[1];
+  $('#sum').textContent=(cur.n?'≈ ':'')+eur(cur.s);
+  $('#sumnote').textContent=all.length?`bei ${sn} · ${cur.n} von ${all.length} Artikeln mit Preis`+(all.length>cur.n?`, ${all.length-cur.n} ohne Schätzung`:''):'Noch nichts auf der Liste';
+  const rows=STORES.map(([id,label])=>({id,label,...tot(id)})),mx=Math.max(...rows.map(r=>r.s),0.01);
+  $('#bars').innerHTML=all.length?rows.map(r=>`<div class="bar${r.id===S.store?' on':''}"><span>${r.label}</span><i style="width:${Math.max(4,r.s/mx*100).toFixed(1)}%"></i><em>${eur(r.s)}</em></div>`).join(''):'';
+  const onList=new Set(all.map(i=>keyOf(i.name)));
+  const fr=[...S.stats.values()].filter(s=>!onList.has(s.id)).sort((a,b)=>b.count-a.count).slice(0,12);
+  $('#freq').innerHTML=fr.map(s=>`<button class="chip" data-freq="${esc(s.name)}">+ ${esc(s.name)}</button>`).join('');
+}
+async function addItem(name){name=name.trim();if(!name||!S.db)return;try{await S.db.collection('items').add({name,done:false,at:Date.now()})}catch(e){fail(e)}}
+$('#additem').onclick=()=>{addItem($('#newitem').value);$('#newitem').value='';$('#newitem').focus()};
+$('#newitem').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#additem').click()}};
+$('#freq').onclick=e=>{const n=e.target.dataset.freq;if(n)addItem(n)};
+let priceFor=null;
+document.querySelector('#v-einkauf').addEventListener('click',async e=>{const row=e.target.closest('.item');if(!row||!S.db)return;const it=S.items.get(row.dataset.id);if(!it)return;
+  if('tog' in e.target.dataset){try{await S.db.doc('items/'+it.id).update({done:!it.done})}catch(er){fail(er)}}
+  else if('del' in e.target.dataset){try{await S.db.doc('items/'+it.id).delete()}catch(er){fail(er)}}
+  else if('price' in e.target.dataset){priceFor=it;const sn=STORES.find(s=>s[0]===S.store)[1];$('#ptitle').textContent=`Preis für „${norm(it.name)}“ bei ${sn} (pro Stück)`;const own=S.prices.get(S.store+'__'+keyOf(it.name));$('#pval').value=own||'';$('#pdlg').showModal();$('#pval').focus()}});
+$('#pdlg').addEventListener('close',async()=>{if($('#pdlg').returnValue!=='ok'||!priceFor||!S.db)return;const v=parseFloat(String($('#pval').value).replace(',','.'));if(!(v>=0))return;
+  const k=keyOf(priceFor.name);try{await S.db.doc('prices/'+S.store+'__'+k).set({store:S.store,item:norm(priceFor.name),price:Math.round(v*100)/100,at:Date.now()})}catch(er){fail(er)}priceFor=null});
+$('#finish').onclick=async()=>{if(!S.db)return;const done=[...S.items.values()].filter(i=>i.done);
+  for(const it of done){const k=keyOf(it.name),st=S.stats.get(k);
+    S.db.doc('stats/'+k).set({name:norm(it.name).replace(/^./,c=>c.toUpperCase()),count:(st?st.count:0)+1,last:Date.now()}).catch(fail);S.db.doc('items/'+it.id).delete().catch(fail)}};
+
+/* ---------- Angebote ---------- */
+function renderDeals(){
+  const m=S.dealMeta;$('#dealstand').textContent=m&&m.updated?'Stand: '+new Date(m.updated).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}):'Noch keine Angebote geladen';
+  const auto=[...S.stats.values()].sort((a,b)=>b.count-a.count).slice(0,10);
+  const w=[...S.watch.values()];
+  $('#watch').innerHTML=(w.map(x=>`<button class="chip" data-unwatch="${esc(x.id)}" aria-label="${esc(x.name)} nicht mehr beobachten">${esc(x.name)} ×</button>`).join('')+auto.filter(a=>!S.watch.has(a.id)).map(a=>`<span class="chip" style="background:var(--mint)">${esc(a.name)}</span>`).join(''))||'<span class="note" style="margin:0">Noch nichts. Oft gekaufte Produkte kommen automatisch dazu, sobald ihr einen Einkauf abschließt.</span>';
+  if(!S.deals.length){$('#deals').innerHTML='<div class="card empty">Noch keine Angebote. Die nächste Suche läuft am Montagmorgen.</div>';return}
+  const by={};for(const d of S.deals)(by[d.item]=by[d.item]||[]).push(d);
+  $('#deals').innerHTML=Object.keys(by).sort().map(k=>{const ds=by[k].sort((a,b)=>(a.store===S.store?-1:0)-(b.store===S.store?-1:0)||a.price-b.price);
+    return `<div class="sec">${esc(k)}</div><div class="card">${ds.map(d=>`<div class="dl"><div><span class="tag${d.store===S.store?' me':''}">${esc((STORES.find(s=>s[0]===d.store)||[0,d.store])[1])}</span><b>${esc(d.product)}</b><br><small>${d.valid?'gültig '+esc(d.valid):''}</small></div><div class="p">${eur(+d.price||0)}${d.was?`<br><s>${eur(+d.was)}</s>`:''}</div></div>`).join('')}
+    <div class="note" style="margin:6px 0 0"><a href="https://www.kaufda.de/Angebote/${encodeURIComponent(k)}" target="_blank" rel="noopener">Alle ${esc(k)}-Angebote bei kaufDA</a></div></div>`}).join('');
+}
+$('#addwatch').onclick=async()=>{const n=$('#newwatch').value.trim();if(!n||!S.db)return;$('#newwatch').value='';try{await S.db.doc('watch/'+keyOf(n)).set({name:n.replace(/^./,c=>c.toUpperCase()),at:Date.now()})}catch(e){fail(e)}};
+$('#newwatch').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#addwatch').click()}};
+$('#watch').onclick=async e=>{const id=e.target.dataset.unwatch;if(id&&S.db){try{await S.db.doc('watch/'+id).delete()}catch(er){fail(er)}}};
+
+/* ---------- Datenbank ---------- */
+let readonly=false;
+function fail(e){if(e&&e.code==='permission-denied'&&!readonly){readonly=true;status('Kein Schreibzugriff. Bitte neu anmelden.')}else if(e&&e.code==='quota_exceeded')status('Speicher voll: bitte alte Einträge löschen.');else if(navigator.onLine)status('Speichern hat nicht geklappt. Bitte nochmal versuchen.');setTimeout(()=>{if(!readonly)status('')},4000)}
+renderWeek();renderStores();renderList();renderDeals();
+const FB={apiKey:"AIzaSyAVG2C7p5xi9HZV-JOF4HBlTGxVRQmSlRc",authDomain:"planer-5a4fa.firebaseapp.com",projectId:"planer-5a4fa",storageBucket:"planer-5a4fa.firebasestorage.app",messagingSenderId:"566506977820",appId:"1:566506977820:web:173cfc4df8a44ba46e7dd9"};
+const app=initializeApp(FB),auth=getAuth(app);
+const F=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+/* kleine Hülle, damit der restliche Code einfach bleibt */
+const wrapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
+const db={doc:p=>{const r=doc(F,p);return{set:d=>setDoc(r,d),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(n,e)=>onSnapshot(r,{includeMetadataChanges:true},s=>n(wrapDoc(s)),e)}},
+  collection:p=>{const r=collection(F,p);return{add:d=>addDoc(r,d),onSnapshot:(n,e)=>onSnapshot(r,{includeMetadataChanges:true},s=>n({docs:s.docs.map(wrapDoc),metadata:s.metadata}),e)}}};
+let started=false;
+function start(){
+  if(started)return;started=true;S.db=db;let first=false;
+  const timer=setTimeout(()=>{if(!first)status('Offline: Änderungen werden abgeglichen, sobald ihr wieder Netz habt.')},10000);
+  const ok=snap=>{if(!snap.metadata.fromCache&&!first){first=true;clearTimeout(timer);status('')}};
+  const err=e=>{clearTimeout(timer);status(e&&e.code==='permission-denied'?'Kein Zugriff. Bitte neu anmelden.':'Verbindung unterbrochen. App neu öffnen.')};
+  const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{fn(s);ok(s)},err);
+  const toMap=(s,f)=>{const m=new Map();for(const d of s.docs){const x=d.data();if(x)m.set(d.id,f(d.id,x))}return m};
+  sub('items',s=>{S.items=toMap(s,(id,x)=>({id,name:String(x.name||''),done:!!x.done,at:+x.at||0}));renderList()});
+  sub('meals',s=>{const m=new Map();for(const d of s.docs){const x=d.data();if(x)m.set(d.id,String(x.text||''))}S.meals=m;renderWeek()});
+  sub('events',s=>{S.events=toMap(s,(id,x)=>({id,date:String(x.date||''),time:String(x.time||''),text:String(x.text||'')}));renderWeek()});
+  sub('prices',s=>{const m=new Map();for(const d of s.docs){const x=d.data();if(x&&+x.price>=0)m.set(d.id,+x.price)}S.prices=m;renderList()});
+  sub('stats',s=>{S.stats=toMap(s,(id,x)=>({id,name:String(x.name||id),count:+x.count||0}));renderList();renderDeals()});
+  sub('watch',s=>{S.watch=toMap(s,(id,x)=>({id,name:String(x.name||id)}));renderDeals()});
+  sub('deals',s=>{S.deals=s.docs.map(d=>d.data()).filter(Boolean).map(x=>({item:String(x.item||''),product:String(x.product||''),store:String(x.store||'').toLowerCase(),price:+x.price||0,was:+x.was||0,valid:String(x.valid||'')}));renderDeals();renderList()});
+  db.doc('meta/deals').onSnapshot(s=>{S.dealMeta=s.exists?s.data():null;renderDeals()},()=>{});
+}
+const gate=on=>{$('#login').hidden=on;$('#app').hidden=!on;$('#nav').hidden=!on};
+onAuthStateChanged(auth,u=>{if(u){gate(true);start()}else{gate(false);if(started)location.reload()}});
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';
+  try{await setPersistence(auth,browserLocalPersistence);await signInWithEmailAndPassword(auth,$('#lmail').value.trim(),$('#lpass').value)}
+  catch(er){$('#lerr').textContent='Anmeldung fehlgeschlagen. E-Mail und Passwort prüfen.'}});
+$('#logout').onclick=()=>signOut(auth);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

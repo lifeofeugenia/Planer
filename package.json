@@ -1,0 +1,7 @@
+{
+  "name": "unsere-kueche",
+  "private": true,
+  "type": "module",
+  "scripts": { "deals": "node scripts/deals.mjs" },
+  "dependencies": { "firebase-admin": "^13.0.0" }
+}
