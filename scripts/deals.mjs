@@ -67,6 +67,15 @@ async function dealsFor(item) {
   if (!res.ok) { console.warn(item, 'HTTP', res.status); return null; }
   const html = await res.text();
   const blobs = jsonBlobs(html);
+  if (process.env.DEBUG) {
+    console.log('DEBUG', item, 'html', html.length, 'blobs', blobs.length, 'scripts', (html.match(/<script[^>]*>/g) || []).slice(0, 15).join(' '));
+    let shown = 0;
+    for (const bl of blobs) for (const o of walk(bl)) {
+      if (shown >= 4 || Array.isArray(o)) continue;
+      if (Object.keys(o).some(k => /price/i.test(k))) { console.log('DEBUG obj', JSON.stringify(o).slice(0, 900)); shown++; }
+    }
+    const i = html.search(/€|EUR/); console.log('DEBUG text', i, html.slice(Math.max(0, i - 400), i + 200).replace(/\s+/g, ' '));
+  }
   if (!blobs.length) { console.warn(item, 'keine JSON-Daten in der Seite gefunden'); return null; }
   const seen = new Set();
   return blobs.flatMap(candidates)
