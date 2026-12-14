@@ -81,7 +81,8 @@ async function dealsFor(item) {
       const rec = (o, path) => { if (!o || typeof o !== 'object' || c > 6 || path.includes('_nextI18Next')) return;
         if (!Array.isArray(o) && Object.keys(o).some(k => /price|publisher/i.test(k))) { c++; console.log('DEBUG at', path, JSON.stringify(o).slice(0, 1200)); return; }
         for (const [k, v] of Object.entries(o)) rec(v, path + '.' + k); };
-      rec(pp, 'pp');
+      const offs = pp.pageInformation?.offers || {}; console.log('DEBUG offkeys', Object.keys(offs).join(','), Object.entries(offs).map(([k, v]) => k + ':' + (v?.items?.length ?? '?')).join(' '));
+      const it = offs.main?.items?.[0]; if (it) { const c2 = { ...it }; delete c2.categoryPaths; delete c2.offerImages; delete c2.parentContent; console.log('DEBUG item', JSON.stringify(c2).slice(0, 2500)); }
     }
     const i = html.search(/€|EUR/); console.log('DEBUG text', i, html.slice(Math.max(0, i - 400), i + 200).replace(/\s+/g, ' '));
   }
