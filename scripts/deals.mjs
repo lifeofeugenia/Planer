@@ -74,8 +74,15 @@ async function dealsFor(item) {
       if (shown >= 4 || Array.isArray(o)) continue;
       if (Object.keys(o).some(k => /price/i.test(k))) { console.log('DEBUG obj', JSON.stringify(o).slice(0, 900)); shown++; }
     }
-    for (const bl of blobs) console.log('DEBUG blob', JSON.stringify(bl).slice(0, 1500));
-    let pos = 0; for (let n = 0; n < 3; n++) { const j = html.indexOf('publisherName', pos + 1); if (j < 0) break; pos = j; console.log('DEBUG pub', html.slice(Math.max(0, j - 700), j + 300).replace(/\s+/g, ' ')); }
+    const nd = blobs.find(b => b && b.props);
+    if (nd) {
+      const pp = nd.props.pageProps || {}; console.log('DEBUG ppkeys', Object.keys(pp).join(','));
+      let c = 0;
+      const rec = (o, path) => { if (!o || typeof o !== 'object' || c > 6 || path.includes('_nextI18Next')) return;
+        if (!Array.isArray(o) && Object.keys(o).some(k => /price|publisher/i.test(k))) { c++; console.log('DEBUG at', path, JSON.stringify(o).slice(0, 1200)); return; }
+        for (const [k, v] of Object.entries(o)) rec(v, path + '.' + k); };
+      rec(pp, 'pp');
+    }
     const i = html.search(/€|EUR/); console.log('DEBUG text', i, html.slice(Math.max(0, i - 400), i + 200).replace(/\s+/g, ' '));
   }
   if (!blobs.length) { console.warn(item, 'keine JSON-Daten in der Seite gefunden'); return null; }
