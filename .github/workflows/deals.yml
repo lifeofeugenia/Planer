@@ -2,9 +2,7 @@ name: Angebote suchen
 on:
   schedule:
     - cron: '17 4 * * *'   # täglich 5:17 Winterzeit / 6:17 Sommerzeit (Berlin)
-  workflow_dispatch:         # zusätzlich per Knopf "Run workflow" startbar
-    inputs:
-      debug: { description: 'Diagnose-Ausgabe', required: false, default: '' }
+  workflow_dispatch: {}      # zusätzlich per Knopf "Run workflow" startbar
 jobs:
   deals:
     runs-on: ubuntu-latest
@@ -17,4 +15,3 @@ jobs:
       - run: npm run deals
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          DEBUG: ${{ inputs.debug }}
