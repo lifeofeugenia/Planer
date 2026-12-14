@@ -1,10 +1,38 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Nur angemeldete Nutzer. Wichtig: In Firebase Authentication die Selbst-Registrierung ausschalten,
-    // damit es nur eure zwei Konten gibt.
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    // Wichtig: In Firebase Authentication die Selbst-Registrierung ausgeschaltet lassen,
+    // damit nur die Konten existieren, die du selbst anlegst.
+    function signedIn() { return request.auth != null; }
+    function member(h) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.household == h;
+    }
+
+    // Wer gehört zu welchem Haushalt. Jeder darf nur seinen eigenen Eintrag anlegen,
+    // und nur für einen Haushalt, den es gibt (der Einladungscode ist die Haushalts-ID).
+    match /members/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/households/$(request.resource.data.household));
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Jeder Haushalt sieht nur seine eigenen Daten.
+    match /households/{h} {
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid;
+      allow read, update: if member(h);
+      match /{rest=**} {
+        allow read, write: if member(h);
+      }
+    }
+
+    // Family time: alle angemeldeten Familienmitglieder lesen, nur der Autor ändert.
+    match /family/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.by == request.auth.uid;
     }
   }
 }

@@ -63,28 +63,35 @@ async function dealsFor(item) {
   return out.sort((a, b) => a.price - b.price).slice(0, 6);
 }
 
-const watch = (await db.collection('watch').get()).docs.map(d => d.data().name).filter(Boolean);
-const stats = (await db.collection('stats').get()).docs.map(d => d.data()).sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 10).map(s => s.name).filter(Boolean);
-const items = [...new Map([...watch, ...stats].map(n => [n.toLowerCase(), n])).values()].slice(0, 15);
-console.log('Produkte:', items.join(', ') || '(keine)');
+// Pro Haushalt: beobachtete Produkte + (falls nicht abgeschaltet) bis zu 5 Produkte, die mind. 3-mal gekauft wurden
+const households = (await db.collection('households').get()).docs;
+const plan = [];
+for (const h of households) {
+  const watch = (await h.ref.collection('watch').get()).docs.map(d => d.data().name).filter(Boolean);
+  const set = (await h.ref.collection('meta').doc('settings').get()).data() || {};
+  const stats = set.autoWatch === false ? [] : (await h.ref.collection('stats').get()).docs.map(d => d.data()).filter(s => (s.count || 0) >= 3).sort((a, b) => b.count - a.count).slice(0, 5).map(s => s.name).filter(Boolean);
+  const items = [...new Map([...watch, ...stats].map(n => [n.toLowerCase(), n])).values()].slice(0, 20);
+  plan.push({ ref: h.ref, name: h.data().name, items });
+  console.log(h.data().name, '→', items.join(', ') || '(keine)');
+}
 
-const found = []; let parsedAny = false;
-for (const item of items) {
+const cache = new Map(); let parsedAny = false, asked = 0;
+for (const { items } of plan) for (const item of items) {
+  const k = item.toLowerCase(); if (cache.has(k)) continue; asked++;
   const ds = await dealsFor(item);
   if (ds) parsedAny = true;
-  for (const d of ds || []) found.push({ item, ...d });
+  cache.set(k, ds || []);
   console.log(item, '→', ds ? ds.length : 'Fehler');
   await new Promise(r => setTimeout(r, 1500)); // höflich bleiben
 }
+if (asked && !parsedAny) { console.error('kaufDA liefert keine lesbaren Daten mehr. Skript muss angepasst werden.'); process.exit(1); }
 
-if (items.length && !parsedAny) {
-  console.error('kaufDA liefert keine lesbaren Daten mehr. Skript muss angepasst werden.');
-  process.exit(1);
+for (const { ref, name, items } of plan) {
+  const found = items.flatMap(item => (cache.get(item.toLowerCase()) || []).map(d => ({ item, ...d })));
+  const batch = db.batch();
+  for (const d of (await ref.collection('deals').get()).docs) batch.delete(d.ref);
+  found.forEach((d, i) => batch.set(ref.collection('deals').doc(`${d.store}-${i}`), d));
+  batch.set(ref.collection('meta').doc('deals'), { updated: Date.now(), source: 'kaufda.de', count: found.length });
+  await batch.commit();
+  console.log(`${name}: ${found.length} Angebote gespeichert.`);
 }
-
-const batch = db.batch();
-for (const d of (await db.collection('deals').get()).docs) batch.delete(d.ref);
-found.forEach((d, i) => batch.set(db.collection('deals').doc(`${d.store}-${i}`), d));
-batch.set(db.doc('meta/deals'), { updated: Date.now(), source: 'kaufda.de', count: found.length });
-await batch.commit();
-console.log(`${found.length} Angebote gespeichert.`);

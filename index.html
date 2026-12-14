@@ -106,6 +106,13 @@ dialog input{background:var(--bg)!important;border-radius:10px!important;padding
 .dish .nm2{padding:8px 10px 4px;font-weight:600;font-size:15px;line-height:1.25}
 .dish .act{display:flex;justify-content:space-between;padding:0 4px 4px}
 .dish .act button,.dish .act label{white-space:nowrap;border:0;background:none;color:var(--lavd);font-size:13px;font-weight:600;min-height:36px;padding:0 6px;cursor:pointer;display:flex;align-items:center}
+.gear{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--lavd);cursor:pointer;font-size:20px;z-index:3}
+main{position:relative}
+.fam .by{font-size:13px;color:var(--mute);padding:0 10px}
+.ing{font-size:13px;color:var(--mute);padding:0 10px 4px}
+textarea{font:inherit;font-size:16px;width:100%;min-height:160px;border:0;border-radius:10px;background:var(--bg);color:inherit;padding:10px 12px;margin:10px 0}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute);margin-top:10px}
+.toggle input{width:20px;height:20px;min-height:0;accent-color:var(--lavd)}
 .days2{display:grid;gap:6px;margin:12px 0;max-height:52vh;overflow:auto}
 .days2 button{text-align:left;border:0;background:var(--bg);border-radius:12px;min-height:48px;padding:6px 12px;cursor:pointer}
 .days2 small{display:block;color:var(--mute);font-size:13px}
@@ -116,7 +123,11 @@ dialog input{background:var(--bg)!important;border-radius:10px!important;padding
 <div class="status" id="status"></div>
 <section id="login" hidden><div style="max-width:380px;margin:18vh auto 0;padding:0 20px"><h1>Unsere Küche</h1><p class="sub">Bitte anmelden</p>
 <form class="card" id="lform"><input type="email" id="lmail" placeholder="E-Mail" autocomplete="username" required style="border-bottom:1px solid var(--line)"><input type="password" id="lpass" placeholder="Passwort" autocomplete="current-password" required><button class="btn" style="width:100%;margin-top:10px">Anmelden</button><p class="note" id="lerr" style="color:var(--rose)"></p></form></div></section>
-<main id="app" hidden>
+<section id="setup" hidden><div style="max-width:420px;margin:12vh auto 0;padding:0 20px"><h1>Euer Haushalt</h1><p class="sub">Jeder Haushalt hat einen eigenen Plan und eine eigene Einkaufsliste.</p>
+<form class="card" id="joinform"><b>Einladungscode eingeben</b><input id="joincode" placeholder="Code vom Partner" autocomplete="off"><button class="btn" style="width:100%">Beitreten</button></form>
+<form class="card" id="newhh"><b>Oder neuen Haushalt anlegen</b><input id="hhname" placeholder="Name, z. B. Mama & Papa" autocomplete="off" required><input id="myname" placeholder="Dein Vorname" autocomplete="off" required><button class="btn" style="width:100%">Anlegen</button></form>
+<p class="note" id="setuperr" style="color:var(--rose)"></p><p class="note" style="text-align:center"><button class="btn ghost" id="logout2">Abmelden</button></p></div></section>
+<main id="app" hidden><button class="gear" id="gear" aria-label="Haushalt und Einstellungen">⚙</button>
 <section class="view on" id="v-kalender">
   <h1>Woche</h1>
   <p class="sub">Termine und was es zu essen gibt</p>
@@ -140,22 +151,22 @@ dialog input{background:var(--bg)!important;border-radius:10px!important;padding
 <section class="view" id="v-angebote">
   <h1>Angebote</h1>
   <p class="sub" id="dealstand">Noch keine Angebote geladen</p>
-  <div class="card"><div class="sec" style="margin:0 0 8px">Diese Produkte werden beobachtet</div><div class="watch" id="watch"></div>
+  <div class="card"><div class="sec" style="margin:0 0 8px">Diese Produkte beobachtet ihr</div><div class="watch" id="watch"></div><p class="note" id="autoline" style="margin:10px 0 0"></p>
   <div class="add" style="margin-top:8px"><input id="newwatch" placeholder="Produkt beobachten, z. B. Kaffee" autocomplete="off"><button class="btn" id="addwatch">Beobachten</button></div></div>
   <div id="deals"></div>
-  <p class="note">Jeden Morgen wird automatisch bei kaufDA nach Angeboten für eure oft gekauften und beobachteten Produkte gesucht. Die Preise sind bundesweite Prospektpreise; in eurer Filiale kann es abweichen.</p>
-<p class="note" style="text-align:center"><button class="btn ghost" id="logout">Abmelden</button></p>
+  <p class="note">Jeden Morgen wird automatisch bei kaufDA nach Angeboten für eure beobachteten Produkte gesucht. Die Preise sind bundesweite Prospektpreise; in eurer Filiale kann es abweichen.</p>
 </section>
 <section class="view" id="v-gerichte">
   <h1>Gerichte</h1>
   <p class="sub">Was kochen wir? Rechts wischen heißt ja.</p>
-  <div class="seg"><button class="on" data-mode="swipe">Swipen</button><button data-mode="box">Karteibox</button></div>
+  <div class="seg"><button class="on" data-mode="swipe">Swipen</button><button data-mode="box">Karteibox</button><button data-mode="fam">Familie</button></div>
   <div id="m-swipe"><div class="deck" id="deck"></div><div class="swb" id="swb"><button class="n" id="sno" aria-label="Nein">✕</button><button class="y" id="syes" aria-label="Ja, kochen wir">♥</button></div></div>
   <div id="m-box" hidden>
     <div class="card add"><input id="newdish" placeholder="Neues Gericht, z. B. Lasagne" autocomplete="off"><button class="btn" id="adddish">Speichern</button></div>
     <div class="box" id="box"></div>
-    <p class="note">Jedes Essen aus dem Wochenplan landet automatisch hier. Tippe auf „+ Foto“, um ein Bild aufzunehmen oder auszuwählen.</p>
+    <p class="note">Jedes Essen aus dem Wochenplan landet automatisch hier. „+ Foto“ nimmt ein Bild auf, „Zutaten“ verknüpft die Einkaufsliste, „Teilen“ zeigt die Karte der ganzen Familie.</p>
   </div>
+  <div id="m-fam" hidden><p class="note" style="margin-top:0">Family time: Gerichte, die jemand aus der Familie gekocht und geteilt hat.</p><div class="box" id="fam"></div></div>
 </section>
 </main>
 
@@ -166,6 +177,10 @@ dialog input{background:var(--bg)!important;border-radius:10px!important;padding
   <button class="tab" data-v="gerichte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="13" height="16" rx="3" transform="rotate(8 12 12)"/><path d="M12.5 10.2c-.9-1.6-3.6-1.2-3.4.9.2 1.6 2.4 3 3.4 3.6 1-.6 3.2-2 3.4-3.6.2-2.1-2.5-2.5-3.4-.9z" transform="rotate(8 12 12)"/></svg>Gerichte</button>
 </nav>
 
+<dialog id="hdlg"><form method="dialog"><b id="hname"></b><p class="note" style="margin:8px 0">Einladungscode für die zweite Person in eurem Haushalt:</p><div class="row"><input id="hcode" readonly style="background:var(--bg);border-radius:10px;padding:0 12px"><button class="btn" type="button" id="hcopy">Kopieren</button></div>
+<label class="toggle"><input type="checkbox" id="autowatch"> Oft Gekauftes automatisch bei Angeboten mitsuchen</label>
+<div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" type="button" id="logout">Abmelden</button><button class="btn" value="ok">Fertig</button></div></form></dialog>
+<dialog id="idlg"><form method="dialog"><b id="ititle"></b><p class="note" style="margin:6px 0 0">Eine Zutat pro Zeile, z. B. „2x Mozzarella“. Wenn ihr das Gericht per Swipe einplant, landen fehlende Zutaten automatisch auf der Einkaufsliste.</p><textarea id="itext"></textarea><div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel">Abbrechen</button><button class="btn" value="ok">Speichern</button></div></form></dialog>
 <dialog id="ddlg"><form method="dialog"><b id="dtitle"></b><div class="days2" id="days2"></div><div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel">Abbrechen</button></div></form></dialog>
 <input type="file" id="photo" accept="image/*" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0" tabindex="-1" aria-hidden="true">
 <dialog id="pdlg"><form method="dialog" id="pform"><b id="ptitle"></b><input type="number" id="pval" step="0.01" min="0" inputmode="decimal" placeholder="Preis in €"><div class="row" style="justify-content:flex-end"><button class="btn ghost" value="cancel">Abbrechen</button><button class="btn" value="ok">Speichern</button></div></form></dialog>
@@ -173,7 +188,7 @@ dialog input{background:var(--bg)!important;border-radius:10px!important;padding
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserLocalPersistence}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import{initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,setDoc,updateDoc,deleteDoc,addDoc,onSnapshot,getDoc}from"https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -190,7 +205,7 @@ const qtyOf=s=>{const m=String(s).match(/^\s*(\d+)\s*(x|×|stk\.?|stück)?\s+/i)
 const keyOf=s=>norm(s).replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'x';
 const baseKey=s=>{const n=norm(s);return BKEYS.find(k=>n.includes(k))};
 
-const S={store:'lidl',week:0,items:new Map(),meals:new Map(),events:new Map(),prices:new Map(),stats:new Map(),deals:[],watch:new Map(),dishes:new Map(),dealMeta:null,db:null};
+const S={store:'lidl',week:0,items:new Map(),meals:new Map(),events:new Map(),prices:new Map(),stats:new Map(),deals:[],watch:new Map(),dishes:new Map(),family:[],hid:null,hname:'',me:'',uid:null,settings:{autoWatch:true},dealMeta:null,db:null};
 try{S.store=localStorage.getItem('store')||'lidl'}catch(e){}
 const status=(t)=>{const el=$('#status');el.textContent=t||'';el.classList.toggle('on',!!t)};
 
@@ -274,10 +289,11 @@ $('#finish').onclick=async()=>{if(!S.db)return;const done=[...S.items.values()].
 /* ---------- Angebote ---------- */
 function renderDeals(){
   const m=S.dealMeta;$('#dealstand').textContent=m&&m.updated?'Stand: '+new Date(m.updated).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}):'Noch keine Angebote geladen';
-  const auto=[...S.stats.values()].sort((a,b)=>b.count-a.count).slice(0,10);
-  const w=[...S.watch.values()];
-  $('#watch').innerHTML=(w.map(x=>`<button class="chip" data-unwatch="${esc(x.id)}" aria-label="${esc(x.name)} nicht mehr beobachten">${esc(x.name)} ×</button>`).join('')+auto.filter(a=>!S.watch.has(a.id)).map(a=>`<span class="chip" style="background:var(--mint)">${esc(a.name)}</span>`).join(''))||'<span class="note" style="margin:0">Noch nichts. Oft gekaufte Produkte kommen automatisch dazu, sobald ihr einen Einkauf abschließt.</span>';
-  if(!S.deals.length){$('#deals').innerHTML='<div class="card empty">Noch keine Angebote. Die nächste Suche läuft am Montagmorgen.</div>';return}
+  const auto=S.settings.autoWatch?[...S.stats.values()].filter(a=>a.count>=3&&!S.watch.has(a.id)).sort((a,b)=>b.count-a.count).slice(0,5):[];
+  const w=[...S.watch.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'));
+  $('#watch').innerHTML=w.map(x=>`<button class="chip" data-unwatch="${esc(x.id)}" aria-label="${esc(x.name)} nicht mehr beobachten">${esc(x.name)} ×</button>`).join('')||'<span class="note" style="margin:0">Noch nichts. Trag unten ein, worauf ihr achtet.</span>';
+  $('#autoline').textContent=auto.length?'Automatisch mitgesucht, weil oft gekauft: '+auto.map(a=>a.name).join(', ')+'. Abschalten über ⚙.':'';
+  if(!S.deals.length){$('#deals').innerHTML='<div class="card empty">Noch keine Angebote. Die nächste Suche läuft morgen früh.</div>';return}
   const by={};for(const d of S.deals)(by[d.item]=by[d.item]||[]).push(d);
   $('#deals').innerHTML=Object.keys(by).sort().map(k=>{const ds=by[k].sort((a,b)=>(a.store===S.store?-1:0)-(b.store===S.store?-1:0)||a.price-b.price);
     return `<div class="sec">${esc(k)}</div><div class="card">${ds.map(d=>`<div class="dl"><div><span class="tag${d.store===S.store?' me':''}">${esc((STORES.find(s=>s[0]===d.store)||[0,d.store])[1])}</span><b>${esc(d.product)}</b><br><small>${d.valid?'gültig '+esc(d.valid):''}</small></div><div class="p">${eur(+d.price||0)}${d.was?`<br><s>${eur(+d.was)}</s>`:''}</div></div>`).join('')}
@@ -289,9 +305,9 @@ $('#watch').onclick=async e=>{const id=e.target.dataset.unwatch;if(id&&S.db){try
 
 /* ---------- Gerichte: Karteibox + Swipen ---------- */
 const pic=d=>d.photo?`<img src="${esc(d.photo)}" alt="">`:`<div class="ph">${esc(d.name.slice(0,1).toUpperCase())}</div>`;
-document.querySelector('.seg').onclick=e=>{const m=e.target.dataset.mode;if(!m)return;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));$('#m-swipe').hidden=m!=='swipe';$('#m-box').hidden=m!=='box'};
+document.querySelector('.seg').onclick=e=>{const m=e.target.dataset.mode;if(!m)return;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.mode===m));$('#m-swipe').hidden=m!=='swipe';$('#m-box').hidden=m!=='box';$('#m-fam').hidden=m!=='fam'};
 function renderBox(){const ds=[...S.dishes.values()].sort((a,b)=>a.name.localeCompare(b.name,'de'));
-  $('#box').innerHTML=ds.length?ds.map(d=>`<div class="dish" data-dish="${esc(d.id)}"><div class="pic">${pic(d)}</div><div class="nm2">${esc(d.name)}</div><div class="act"><button data-ph>${d.photo?'Neues Foto':'+ Foto'}</button><button data-plan>Einplanen</button><button data-deld aria-label="Löschen" style="color:var(--mute)">×</button></div></div>`).join(''):'<div class="card empty" style="grid-column:1/-1">Noch keine Gerichte. Trag im Wochenplan ein, was ihr esst, oder füge hier eins hinzu.</div>'}
+  $('#box').innerHTML=ds.length?ds.map(d=>`<div class="dish" data-dish="${esc(d.id)}"><div class="pic">${pic(d)}</div><div class="nm2">${esc(d.name)}</div><div class="ing">${d.ingredients.length?d.ingredients.length+' Zutaten':'Keine Zutaten'}${S.family.some(f=>f.src===S.hid+'_'+d.id)?' · geteilt':''}</div><div class="act"><button data-ph>${d.photo?'Foto':'+ Foto'}</button><button data-ing>Zutaten</button><button data-plan>Planen</button></div><div class="act"><button data-share>${S.family.some(f=>f.src===S.hid+'_'+d.id)?'Geteilt ✓':'Teilen'}</button><button data-deld style="color:var(--mute)">Löschen</button></div></div>`).join(''):'<div class="card empty" style="grid-column:1/-1">Noch keine Gerichte. Trag im Wochenplan ein, was ihr esst, oder füge hier eins hinzu.</div>'}
 async function addDish(n){n=n.trim();if(!n||!S.db)return;try{await S.db.doc('dishes/'+keyOf(n)).merge({name:n,at:Date.now()})}catch(e){fail(e)}}
 $('#adddish').onclick=()=>{addDish($('#newdish').value);$('#newdish').value=''};
 $('#newdish').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#adddish').click()}};
@@ -299,7 +315,9 @@ let photoFor=null;
 $('#box').addEventListener('click',async e=>{const c=e.target.closest('.dish');if(!c||!S.db)return;const d=S.dishes.get(c.dataset.dish);if(!d)return;
   if('ph' in e.target.dataset){photoFor=d.id;$('#photo').value='';$('#photo').click()}
   else if('plan' in e.target.dataset)openPlan(d);
-  else if('deld' in e.target.dataset){try{await S.db.doc('dishes/'+d.id).delete()}catch(er){fail(er)}}});
+  else if('ing' in e.target.dataset){ingFor=d.id;$('#ititle').textContent='Zutaten für „'+d.name+'“';$('#itext').value=d.ingredients.join('\n');$('#idlg').showModal()}
+  else if('share' in e.target.dataset)toggleShare(d);
+  else if('deld' in e.target.dataset){if(c.dataset.sure){try{await S.db.doc('dishes/'+d.id).delete()}catch(er){fail(er)}}else{c.dataset.sure=1;e.target.textContent='Wirklich?'}}});
 async function shrink(file){/* Foto verkleinern, damit es in die Datenbank passt (unter ~200 KB) */
   let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
   const w0=bmp.width,h0=bmp.height;
@@ -333,21 +351,38 @@ function openPlan(d){planFor=d;$('#dtitle').textContent=`„${d.name}“ kochen 
   for(let i=0;i<14;i++){const x=new Date(t);x.setDate(t.getDate()+i);const k=ymd(x),cur=S.meals.get(k);
     h+=`<button data-pday="${k}">${i===0?'Heute':i===1?'Morgen':WD[x.getDay()]+' '+x.getDate()+'.'+(x.getMonth()+1)+'.'}<small>${cur?'Bisher: '+esc(cur):'Noch nichts geplant'}</small></button>`}
   $('#days2').innerHTML=h;$('#ddlg').showModal()}
-$('#days2').onclick=async e=>{const b=e.target.closest('[data-pday]');if(!b||!planFor||!S.db)return;const k=b.dataset.pday,n=planFor.name;$('#ddlg').close();planFor=null;
+$('#days2').onclick=async e=>{const b=e.target.closest('[data-pday]');if(!b||!planFor||!S.db)return;const k=b.dataset.pday,n=planFor.name,dd=planFor;$('#ddlg').close();planFor=null;
   S.meals.set(k,n);renderWeek();try{await S.db.doc('meals/'+k).set({text:n,at:Date.now()})}catch(er){fail(er)}
-  const [y,m,d]=k.split('-');status(`Eingeplant für ${+d}.${+m}.`);setTimeout(()=>status(''),2500)};
+  const added=addIngredients(dd);const [y,m,d]=k.split('-');status(`Eingeplant für ${+d}.${+m}.`+(added?` · ${added} Zutaten auf der Einkaufsliste`:''));setTimeout(()=>status(''),3500)};
+
+/* ---------- Zutaten + Family time ---------- */
+let ingFor=null;
+$('#idlg').addEventListener('close',async()=>{if($('#idlg').returnValue!=='ok'||!ingFor||!S.db)return;const list=$('#itext').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,60);
+  try{await S.db.doc('dishes/'+ingFor).merge({ingredients:list})}catch(er){fail(er)}ingFor=null});
+function addIngredients(d){const open=new Set([...S.items.values()].filter(i=>!i.done).map(i=>baseKey(i.name)||keyOf(i.name)));let n=0;
+  for(const z of d.ingredients){const k=baseKey(z)||keyOf(z);if(open.has(k))continue;open.add(k);n++;S.db.collection('items').add({name:z,done:false,at:Date.now()+n}).catch(fail)}return n}
+async function toggleShare(d){const id=S.hid+'_'+d.id;
+  try{if(S.family.some(f=>f.src===id))await S.db.doc('family/'+id).delete();
+  else{await S.db.doc('family/'+id).set({src:id,name:d.name,photo:d.photo||'',ingredients:d.ingredients,household:S.hname,byName:S.me,by:S.uid,at:Date.now()});status('Mit der Familie geteilt');setTimeout(()=>status(''),2500)}}catch(er){fail(er)}}
+function renderFam(){const fs=[...S.family].sort((a,b)=>b.at-a.at);
+  $('#fam').innerHTML=fs.length?fs.map(f=>{const mine=f.by===S.uid,have=S.dishes.has(keyOf(f.name));return `<div class="dish fam" data-fam="${esc(f.src)}"><div class="pic">${pic(f)}</div><div class="nm2">${esc(f.name)}</div><div class="by">von ${esc(f.byName||'')}${f.household?' ('+esc(f.household)+')':''}</div><div class="ing">${f.ingredients.length?esc(f.ingredients.slice(0,4).join(', '))+(f.ingredients.length>4?' …':''):''}</div><div class="act"><button data-take ${have?'disabled style="color:var(--mute)"':''}>${have?'In eurer Karteibox':'Übernehmen'}</button>${mine?'<button data-unshare style="color:var(--mute)">Zurückziehen</button>':''}</div></div>`}).join(''):'<div class="card empty" style="grid-column:1/-1">Noch nichts geteilt. In der Karteibox auf „Teilen“ tippen.</div>'}
+$('#fam').addEventListener('click',async e=>{const c=e.target.closest('[data-fam]');if(!c||!S.db)return;const f=S.family.find(x=>x.src===c.dataset.fam);if(!f)return;
+  if('take' in e.target.dataset){try{await S.db.doc('dishes/'+keyOf(f.name)).merge({name:f.name,photo:f.photo||'',ingredients:f.ingredients,from:f.byName||'',at:Date.now()});status('In eure Karteibox übernommen');setTimeout(()=>status(''),2500)}catch(er){fail(er)}}
+  if('unshare' in e.target.dataset){try{await S.db.doc('family/'+f.src).delete()}catch(er){fail(er)}}});
 
 /* ---------- Datenbank ---------- */
 let readonly=false;
 function fail(e){if(e&&e.code==='permission-denied'&&!readonly){readonly=true;status('Kein Schreibzugriff. Bitte neu anmelden.')}else if(e&&e.code==='quota_exceeded')status('Speicher voll: bitte alte Einträge löschen.');else if(navigator.onLine)status('Speichern hat nicht geklappt. Bitte nochmal versuchen.');setTimeout(()=>{if(!readonly)status('')},4000)}
-renderWeek();renderStores();renderList();renderDeals();renderBox();renderDeck();
+renderWeek();renderStores();renderList();renderDeals();renderBox();renderDeck();renderFam();
 const FB={apiKey:"AIzaSyAVG2C7p5xi9HZV-JOF4HBlTGxVRQmSlRc",authDomain:"planer-5a4fa.firebaseapp.com",projectId:"planer-5a4fa",storageBucket:"planer-5a4fa.firebasestorage.app",messagingSenderId:"566506977820",appId:"1:566506977820:web:173cfc4df8a44ba46e7dd9"};
 const app=initializeApp(FB),auth=getAuth(app);
 const F=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 /* kleine Hülle, damit der restliche Code einfach bleibt */
 const wrapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
-const db={doc:p=>{const r=doc(F,p);return{set:d=>setDoc(r,d),merge:d=>setDoc(r,d,{merge:true}),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(n,e)=>onSnapshot(r,{includeMetadataChanges:true},s=>n(wrapDoc(s)),e)}},
-  collection:p=>{const r=collection(F,p);return{add:d=>addDoc(r,d),onSnapshot:(n,e)=>onSnapshot(r,{includeMetadataChanges:true},s=>n({docs:s.docs.map(wrapDoc),metadata:s.metadata}),e)}}};
+const P=(p,root)=>root?p:'households/'+S.hid+'/'+p;
+const okPhoto=v=>typeof v==='string'&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
+const db={doc:(p,root)=>{const r=doc(F,P(p,root||p.startsWith('family/')));return{set:d=>setDoc(r,d),merge:d=>setDoc(r,d,{merge:true}),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(n,e)=>onSnapshot(r,{includeMetadataChanges:true},s=>n(wrapDoc(s)),e)}},
+  collection:(p,root)=>{const r=collection(F,P(p,root));return{add:d=>addDoc(r,d),onSnapshot:(n,e)=>onSnapshot(r,{includeMetadataChanges:true},s=>n({docs:s.docs.map(wrapDoc),metadata:s.metadata}),e)}}};
 let started=false;
 function start(){
   if(started)return;started=true;S.db=db;let first=false;
@@ -361,13 +396,29 @@ function start(){
   sub('events',s=>{S.events=toMap(s,(id,x)=>({id,date:String(x.date||''),time:String(x.time||''),text:String(x.text||'')}));renderWeek()});
   sub('prices',s=>{const m=new Map();for(const d of s.docs){const x=d.data();if(x&&+x.price>=0)m.set(d.id,+x.price)}S.prices=m;renderList()});
   sub('stats',s=>{S.stats=toMap(s,(id,x)=>({id,name:String(x.name||id),count:+x.count||0}));renderList();renderDeals()});
-  sub('dishes',s=>{S.dishes=toMap(s,(id,x)=>({id,name:String(x.name||id),photo:typeof x.photo==='string'&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(x.photo)?x.photo:'',at:+x.at||0}));renderBox();renderDeck()});
+  sub('dishes',s=>{S.dishes=toMap(s,(id,x)=>({id,name:String(x.name||id),photo:okPhoto(x.photo),ingredients:Array.isArray(x.ingredients)?x.ingredients.map(String).slice(0,60):[],at:+x.at||0}));renderBox();renderDeck();renderFam()});
+  db.collection('family',true).onSnapshot(s=>{S.family=s.docs.map(d=>d.data()).filter(Boolean).map(x=>({src:String(x.src||''),name:String(x.name||''),photo:okPhoto(x.photo),ingredients:Array.isArray(x.ingredients)?x.ingredients.map(String).slice(0,60):[],household:String(x.household||''),byName:String(x.byName||''),by:String(x.by||''),at:+x.at||0}));renderFam();renderBox()},()=>{});
+  db.doc('meta/settings').onSnapshot(s=>{S.settings={autoWatch:!(s.exists&&s.data().autoWatch===false)};$('#autowatch').checked=S.settings.autoWatch;renderDeals()},()=>{});
   sub('watch',s=>{S.watch=toMap(s,(id,x)=>({id,name:String(x.name||id)}));renderDeals()});
   sub('deals',s=>{S.deals=s.docs.map(d=>d.data()).filter(Boolean).map(x=>({item:String(x.item||''),product:String(x.product||''),store:String(x.store||'').toLowerCase(),price:+x.price||0,was:+x.was||0,valid:String(x.valid||'')}));renderDeals();renderList()});
   db.doc('meta/deals').onSnapshot(s=>{S.dealMeta=s.exists?s.data():null;renderDeals()},()=>{});
 }
-const gate=on=>{$('#login').hidden=on;$('#app').hidden=!on;$('#nav').hidden=!on};
-onAuthStateChanged(auth,u=>{if(u){gate(true);start()}else{gate(false);if(started)location.reload()}});
+const gate=v=>{$('#login').hidden=v!=='login';$('#setup').hidden=v!=='setup';$('#app').hidden=v!=='app';$('#nav').hidden=v!=='app'};
+async function enter(u){S.uid=u.uid;
+  let m;try{m=await getDoc(doc(F,'members/'+u.uid))}catch(e){m=null}
+  if(!m||!m.exists()){gate('setup');return}
+  const x=m.data();S.hid=String(x.household);S.me=String(x.name||'');
+  try{const h=await getDoc(doc(F,'households/'+S.hid));S.hname=h.exists()?String(h.data().name||''):''}catch(e){}
+  $('#hname').textContent=S.hname||'Euer Haushalt';$('#hcode').value=S.hid;gate('app');start()}
+onAuthStateChanged(auth,u=>{if(u)enter(u);else{gate('login');if(started)location.reload()}});
+$('#joinform').addEventListener('submit',async e=>{e.preventDefault();const c=$('#joincode').value.trim();$('#setuperr').textContent='';if(!/^[A-Za-z0-9]{12,40}$/.test(c)){$('#setuperr').textContent='Der Code sieht nicht richtig aus.';return}
+  try{await setDoc(doc(F,'members/'+auth.currentUser.uid),{household:c,name:(auth.currentUser.email||'').split('@')[0],at:Date.now()});enter(auth.currentUser)}catch(er){$('#setuperr').textContent='Diesen Haushalt gibt es nicht. Code prüfen.'}});
+$('#newhh').addEventListener('submit',async e=>{e.preventDefault();$('#setuperr').textContent='';const u=auth.currentUser,r=doc(collection(F,'households'));
+  try{await setDoc(r,{name:$('#hhname').value.trim().slice(0,40),owner:u.uid,at:Date.now()});await setDoc(doc(F,'members/'+u.uid),{household:r.id,name:$('#myname').value.trim().slice(0,30),at:Date.now()});enter(u)}catch(er){$('#setuperr').textContent='Anlegen hat nicht geklappt.'}});
+$('#gear').onclick=()=>$('#hdlg').showModal();
+$('#hcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#hcode').value);$('#hcopy').textContent='Kopiert'}catch(e){$('#hcode').select()}};
+$('#autowatch').onchange=async()=>{try{await S.db.doc('meta/settings').merge({autoWatch:$('#autowatch').checked})}catch(er){fail(er)}};
+$('#logout2').onclick=()=>signOut(auth);
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();$('#lerr').textContent='';
   try{await setPersistence(auth,browserLocalPersistence);await signInWithEmailAndPassword(auth,$('#lmail').value.trim(),$('#lpass').value)}
   catch(er){$('#lerr').textContent='Anmeldung fehlgeschlagen. E-Mail und Passwort prüfen.'}});
